@@ -154,34 +154,32 @@ Vercel Web Analytics (`@vercel/analytics`) counts each tab as a page of its own 
 hash (`TrackedAnalytics` in `src/App.jsx`). They show up under *Pages* in the project's Analytics tab; filters and
 searches don't count as pageviews.
 
-Vercel Speed Insights (`@vercel/speed-insights`, `<SpeedInsights />` next to `<Analytics />`) reports Core Web Vitals
-from real visits. It only collects once it is enabled in the project's *Speed Insights* tab on Vercel.
+The static matchday pages (`/md/1/` … `/md/8/`) have no app script, so they load Vercel's plain-HTML analytics snippet
+instead (`/_vercel/insights/script.js`, in `renderMatchdayPage()` in `scripts/build-md-pages.mjs`). They show up
+under *Pages* by their real path, `/md/6/` and so on.
+
+**Speed Insights was removed (Dec 2026).** On the Hobby plan it collected no data (collection paused, and only a
+7-day window), while it still added a script to every visit. To bring it back on a paid plan: `npm install
+@vercel/speed-insights`, render `<SpeedInsights />` (from `@vercel/speed-insights/react`) next to
+`<TrackedAnalytics />` in `src/App.jsx`, and enable it in the project's *Speed Insights* tab on Vercel.
 
 **Bounce rate before 4 Nov 2026 isn't comparable with after.** Per-tab pageviews started on 4 Nov, so every tab switch
 now counts as a pageview; that lowers the bounce rate on its own, without any change in how people use the site.
 
 ## Sharing links
 
-Add UTM parameters to every link you post, so it shows up in the *UTM Parameters* panel of Vercel Analytics instead of
-under "no referrer" (about half of all visitors today). Put them **before** the `#`, and the view after it:
+**The *UTM Parameters* panel of Vercel Analytics needs Web Analytics Plus. On the Hobby plan it is locked and shows
+nothing**, however links are tagged. On Hobby, the *Referrers* panel (google.com, youtube.com, reddit.com, t.co for X)
+is the source of truth for where visitors come from.
+
+Tagging links is optional. It does no harm and is ready if the plan ever changes. If you do it, put the parameters
+**before** the `#`, and the view after it:
 
 ```
-https://ucl-fdr.vercel.app/?utm_source=x&utm_medium=social&utm_campaign=md5#/table
-https://ucl-fdr.vercel.app/?utm_source=reddit&utm_medium=social&utm_campaign=md5#/runs
-https://ucl-fdr.vercel.app/?utm_source=youtube&utm_medium=video&utm_campaign=md5#/table?teams=ARS,INT
-https://ucl-fdr.vercel.app/?utm_source=discord&utm_medium=social&utm_campaign=md5#/table
-https://ucl-fdr.vercel.app/md/5/?utm_source=x&utm_medium=social&utm_campaign=md5
+https://ucl-fdr.vercel.app/?utm_source=x&utm_medium=social&utm_campaign=md6#/table
 ```
 
-| Where | `utm_source` | `utm_medium` |
-| --- | --- | --- |
-| X | `x` | `social` |
-| Reddit | `reddit` | `social` |
-| YouTube (description, pinned comment) | `youtube` | `video` |
-| Discord | `discord` | `social` |
-
-`utm_campaign` is the matchday (`md5`, `md6`, …) or the occasion. Lower case, always the same spelling. The query string
-survives every tab switch and setting change (`writeHash` in `src/utils/urlState.js` only rewrites the hash), and
+The query string survives every tab switch (`writeHash` in `src/utils/urlState.js` only rewrites the hash), and
 `src/utils/utm.js` copies the `utm_*` parameters onto each per-tab pageview.
 
 ## Matchday pages and sitemap

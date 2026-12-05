@@ -46,16 +46,28 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
 
+    <!-- WebSite carries the site name Google may show in results ("UCL FDR" rather than "Vercel").
+         Home page only: Google reads site-name data from the home page. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "UCL FDR",
-        "url": "https://ucl-fdr.vercel.app/",
-        "applicationCategory": "SportsApplication",
-        "operatingSystem": "Any",
-        "description": "Champions League fixture difficulty ratings and fixture ticker for all 36 UEFA Champions League league-phase teams, MD1–MD8: the best fixture runs, teams' fixtures compared side by side, and team strength you can adjust. Built for UCL Fantasy.",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "UCL FDR",
+            "alternateName": ["UCL Fantasy FDR", "UCL FDR & Fixture Ticker"],
+            "url": "https://ucl-fdr.vercel.app/"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "UCL FDR",
+            "url": "https://ucl-fdr.vercel.app/",
+            "applicationCategory": "SportsApplication",
+            "operatingSystem": "Any",
+            "description": "Champions League fixture difficulty ratings and fixture ticker for all 36 UEFA Champions League league-phase teams, MD1–MD8: the best fixture runs, teams' fixtures compared side by side, and team strength you can adjust. Built for UCL Fantasy.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+          }
+        ]
       }
     </script>
   </head>
