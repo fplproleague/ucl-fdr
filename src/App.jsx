@@ -1,7 +1,6 @@
 import { SlidersHorizontal, Calendar, TrendingUp, Repeat, Users, Percent } from 'lucide-react'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Analytics } from '@vercel/analytics/react'
-import { SpeedInsights } from '@vercel/speed-insights/react'
 import { TeamsProvider, useTeams } from './context/TeamsContext.jsx'
 import FDRTable from './components/FDRTable.jsx'
 import Footer from './components/Footer.jsx'
@@ -232,8 +231,6 @@ export default function App() {
     <TeamsProvider>
       <Shell />
       <TrackedAnalytics />
-      {/* Core Web Vitals from real visits (Vercel Speed Insights). */}
-      <SpeedInsights />
     </TeamsProvider>
   )
 }

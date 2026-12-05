@@ -162,6 +162,10 @@ export function renderMatchdayPage(md, { today = new Date() } = {}) {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Vercel Web Analytics, plain-HTML setup: a pageview for this real path (/md/<n>/). Deferred, and
+         nothing on the page depends on it: the page is complete without JavaScript. -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
     <style>
       :root { color-scheme: dark; }
       * { box-sizing: border-box; }

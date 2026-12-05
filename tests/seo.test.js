@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { buildSitemap, nextUpLine, stampNextMatchday, SITE_URL } from '../scripts/seo.mjs'
 import { matchdayPages, matchdayData } from '../scripts/build-md-pages.mjs'
 
@@ -59,7 +59,6 @@ test('every matchday page has 18 matches and its own title and canonical', () =>
     assert.equal((p.html.match(/<h1>/g) || []).length, 1)
     assert.match(p.html, new RegExp(`href="/#/table\\?from=${p.md}&to=${p.md}">Open the full fixture ticker<`))
     assert.equal((p.html.match(/<ol class="easiest">([\s\S]*?)<\/ol>/)[1].match(/<li>/g) || []).length, 5)
-    assert.doesNotMatch(p.html, /<script/)
     titles.add(title)
     canonicals.add(canonical)
   }
@@ -105,4 +104,53 @@ test('matchday pages use the same default ratings as the app (odds-implied, else
   const implied = impliedRatings(ODDS, Object.fromEntries(INITIAL_TEAMS.map((t) => [t.abbr, t.rating])))
   assert.equal(DEFAULT_TEAMS.length, 36)
   for (const t of DEFAULT_TEAMS) assert.equal(t.rating, implied[t.abbr]?.rating ?? INITIAL_TEAMS.find((x) => x.abbr === t.abbr).rating, t.abbr)
+})
+
+test('every matchday page loads Vercel Web Analytics once, deferred, and no other script', () => {
+  for (const p of matchdayPages({ today: day('2026-11-05') })) {
+    assert.equal(p.html.split('/_vercel/insights/script.js').length - 1, 1, `MD${p.md}`)
+    assert.match(p.html, /<script defer src="\/_vercel\/insights\/script\.js"><\/script>/)
+    // The analytics queue stub and the deferred loader are the only scripts: the page needs neither.
+    assert.equal((p.html.match(/<script\b/g) || []).length, 2, `MD${p.md}`)
+    assert.doesNotMatch(p.html, /beforeSend|data-route|data-endpoint/)
+  }
+})
+
+function jsonLd(html) {
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  assert.equal(blocks.length, 1, 'one JSON-LD block')
+  return JSON.parse(blocks[0][1])
+}
+
+function assertSiteName(html) {
+  const data = jsonLd(html)
+  assert.equal(data['@context'], 'https://schema.org')
+  const nodes = data['@graph']
+  assert.ok(Array.isArray(nodes))
+  const site = nodes.find((n) => n['@type'] === 'WebSite')
+  assert.ok(site, 'WebSite node')
+  assert.equal(site.name, 'UCL FDR')
+  assert.equal(site.url, `${SITE_URL}/`)
+  assert.deepEqual(site.alternateName, ['UCL Fantasy FDR', 'UCL FDR & Fixture Ticker'])
+  const app = nodes.find((n) => n['@type'] === 'WebApplication')
+  assert.ok(app, 'WebApplication node')
+  assert.equal(app.name, 'UCL FDR')
+  assert.equal(app.url, `${SITE_URL}/`)
+  assert.equal(app.applicationCategory, 'SportsApplication')
+  assert.match(html, /<meta property="og:site_name" content="UCL FDR" \/>/)
+}
+
+test('index.html JSON-LD names the site "UCL FDR" (WebSite) and keeps the WebApplication', () => {
+  assertSiteName(indexHtml)
+  assertSiteName(stampNextMatchday(indexHtml, day('2026-11-26')))
+})
+
+test('the built dist/index.html keeps the same JSON-LD (skipped without a build)', (t) => {
+  const built = new URL('../dist/index.html', import.meta.url)
+  if (!existsSync(built)) return t.skip('no dist/ yet')
+  assertSiteName(readFileSync(built, 'utf-8'))
+})
+
+test('matchday pages carry no site-name JSON-LD (home page only)', () => {
+  for (const p of matchdayPages({ today: day('2026-11-05') })) assert.doesNotMatch(p.html, /application\/ld\+json/)
 })

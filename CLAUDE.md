@@ -8,7 +8,7 @@ Live: https://ucl-fdr.vercel.app (Vercel deployt automatisch vanaf `main`). Zie 
 - React 18 + Vite 6, Tailwind CSS 3, `lucide-react`-iconen. Geen backend: alles is statische data in `src/data/`.
 - Routing via de hash (`#/table`, `#/players`, `#/odds`, …). De view-state zit in de URL (`src/utils/urlState.js`).
 - Tests: Node's eigen test runner (`node --test`, bestanden in `tests/`). Lint: ESLint 9.
-- Hosting: Vercel, met `@vercel/analytics` en `speed-insights`.
+- Hosting: Vercel (Hobby), met `@vercel/analytics` (Speed Insights is in dec 2026 verwijderd: geen data op Hobby).
 
 ## Opstarten (Windows, Git Bash)
 
