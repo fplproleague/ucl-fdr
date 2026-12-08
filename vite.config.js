@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { buildSitemap, stampNextMatchday } from './scripts/seo.mjs'
+import { buildSitemap, stampNextMatchday, stampOgImage } from './scripts/seo.mjs'
 import { writeMatchdayPages } from './scripts/build-md-pages.mjs'
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
@@ -16,7 +16,7 @@ function stampNextMatchdayHtml() {
   return {
     name: 'stamp-next-matchday',
     transformIndexHtml(html) {
-      return stampNextMatchday(html, new Date())
+      return stampOgImage(stampNextMatchday(html, new Date()))
     },
   }
 }

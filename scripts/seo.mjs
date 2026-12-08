@@ -1,8 +1,26 @@
 // Build-time SEO helpers shared by vite.config.js, scripts/build-md-pages.mjs
 // and the tests. Node-only: nothing here ships to the browser.
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { MATCHDAYS } from '../src/data/matchdays.js'
 
 export const SITE_URL = 'https://ucl-fdr.vercel.app'
+
+// The share card's URL, with a fingerprint of the image in it
+// (og-image.jpg?v=1a2b3c4d). X and other platforms cache a card by image
+// URL, so a new card under the old URL can keep showing the old image for
+// days; with the fingerprint, every new card is a new URL.
+const OG_IMAGE_FILE = new URL('../public/og-image.jpg', import.meta.url)
+export function ogImageUrl() {
+  const hash = createHash('sha1').update(readFileSync(OG_IMAGE_FILE)).digest('hex').slice(0, 8)
+  return `${SITE_URL}/og-image.jpg?v=${hash}`
+}
+
+// index.html names the card as plain og-image.jpg; this swaps in the
+// fingerprinted URL at build time.
+export function stampOgImage(html) {
+  return html.replaceAll(`"${SITE_URL}/og-image.jpg"`, `"${ogImageUrl()}"`)
+}
 
 const isoDate = (date) => date.toISOString().slice(0, 10)
 

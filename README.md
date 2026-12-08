@@ -203,6 +203,9 @@ vector art stays in `src/assets/logos/` as the source of truth but is **not** im
 with a single crest reaching 31 KB gzipped for a badge drawn at 20 pixels.
 
 The share card at `public/og-image.jpg` (1200×630) is what X and other platforms render for a shared link.
+Re-render it with `node scripts/build-og-image.mjs` when a matchday starts, so its range (e.g. MD6–MD8) moves on.
+The build links it with a fingerprint (`og-image.jpg?v=…`, see `scripts/seo.mjs`), so platforms that cached the old
+card fetch the new one.
 
 ## Development
 

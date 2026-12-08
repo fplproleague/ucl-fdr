@@ -19,7 +19,7 @@ import { MATCHDAYS } from '../src/data/matchdays.js'
 import { matchesForMatchday } from '../src/utils/matches.js'
 import { DAY_LABEL, DAY_ORDER } from '../src/utils/matchdaySplit.js'
 import { effectiveDifficulty, difficultyBand, ratingColor } from '../src/utils/difficulty.js'
-import { SITE_URL, matchdayDates, matchdayPath, upcomingMatchday } from './seo.mjs'
+import { SITE_URL, matchdayDates, ogImageUrl, matchdayPath, upcomingMatchday } from './seo.mjs'
 
 // The ratings a first-time visitor sees: the odds-implied rating, worked out
 // exactly as the virtual:odds-ratings module in vite.config.js does, and the
@@ -149,7 +149,7 @@ export function renderMatchdayPage(md, { today = new Date() } = {}) {
     <meta property="og:url" content="${canonical}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
-    <meta property="og:image" content="${SITE_URL}/og-image.jpg" />
+    <meta property="og:image" content="${ogImageUrl()}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="UCL FDR fixture difficulty grid for the Champions League league phase" />
@@ -158,7 +158,7 @@ export function renderMatchdayPage(md, { today = new Date() } = {}) {
     <meta name="twitter:site" content="@fpl_proleague" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(description)}" />
-    <meta name="twitter:image" content="${SITE_URL}/og-image.jpg" />
+    <meta name="twitter:image" content="${ogImageUrl()}" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
